@@ -1,6 +1,7 @@
 import os
 import random
 import sys
+import time
 import pygame as pg
 
 
@@ -30,7 +31,30 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
         tate = False
 
     return yoko, tate
+def gameover(screen: pg.Surface) -> None:
+    """
+    ゲームオーバー画面を5秒間表示する
+    引数：スクリーンSurface
+    戻り値：なし
+    """
+    black_img = pg.Surface((WIDTH, HEIGHT))
+    black_img.fill((0, 0, 0))
+    black_img.set_alpha(200)
+    screen.blit(black_img, (0, 0))
 
+    font = pg.font.Font(None, 100)
+    txt = font.render("Game Over", True, (255, 255, 255))
+    txt_rct = txt.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+    screen.blit(txt, txt_rct)
+
+    kk_img = pg.image.load("fig/8.png")
+    kk_rct = kk_img.get_rect(
+        center=(WIDTH // 2, HEIGHT // 2 + 100)
+    )
+    screen.blit(kk_img, kk_rct)
+
+    pg.display.update()
+    time.sleep(5)
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -40,7 +64,7 @@ def main():
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
 
-    #爆弾の作成
+    # 爆弾の作成
     bb_img = pg.Surface((20, 20))
     pg.draw.circle(bb_img, (255, 0, 0), (10, 10), 10)
     bb_img.set_colorkey((0, 0, 0))
@@ -56,7 +80,7 @@ def main():
                 return
         screen.blit(bg_img, [0, 0]) 
 
-        #こうかとんの移動
+        # こうかとんの移動
         key_lst = pg.key.get_pressed()
         sum_mv = [0, 0]
         for key, delta in DELTA.items():
@@ -81,8 +105,9 @@ def main():
             vy *= -1
         screen.blit(bb_img, bb_rct)
 
-        #衝突判定
+        # 衝突判定
         if kk_rct.colliderect(bb_rct):
+            gameover(screen)
             return
 
         pg.display.update()
