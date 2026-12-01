@@ -28,7 +28,6 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     戻り値：横方向・縦方向の判定結果
     画面内ならTrue、画面外ならFalse
     """
-
     yoko, tate = True, True
 
     # 横方向に画面からはみ出しているか判定する
