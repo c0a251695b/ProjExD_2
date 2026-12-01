@@ -14,6 +14,12 @@ DELTA = {
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
+    """
+    オブジェクトが画面内にあるか判定する
+    引数：こうかとんRectまたは爆弾Rect
+    戻り値：横方向・縦方向の判定結果
+    画面内ならTrue、画面外ならFalse
+    """
 
     yoko, tate = True, True
 
@@ -54,9 +60,9 @@ def main():
         key_lst = pg.key.get_pressed()
         sum_mv = [0, 0]
         for key, delta in DELTA.items():
-             if key_lst[key]:
-                  sum_mv[0] += delta[0]
-                  sum_mv[1] += delta[1]
+            if key_lst[key]:
+                sum_mv[0] += delta[0]
+                sum_mv[1] += delta[1]
                   
         kk_rct.move_ip(sum_mv)
 
@@ -64,8 +70,7 @@ def main():
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
         
         screen.blit(kk_img, kk_rct)
-        if kk_rct.colliderect(bb_rct):
-            return
+        
 
         # 爆弾の移動と反射
         bb_rct.move_ip(vx, vy)
@@ -75,6 +80,10 @@ def main():
         if not tate:
             vy *= -1
         screen.blit(bb_img, bb_rct)
+
+        #衝突判定
+        if kk_rct.colliderect(bb_rct):
+            return
 
         pg.display.update()
         tmr += 1
