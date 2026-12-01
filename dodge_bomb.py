@@ -1,3 +1,4 @@
+import math
 import os
 import random
 import sys
@@ -100,6 +101,29 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
 
     return kk_imgs
 
+def calc_orientation(
+    org: pg.Rect,
+    dst: pg.Rect,
+    current_xy: tuple[float, float]
+) -> tuple[float, float]:
+    """
+    爆弾からこうかとんへの移動方向を計算する
+    引数：爆弾Rect、こうかとんRect、現在の速度
+    戻り値：横方向と縦方向の速度
+    """
+    dx = dst.centerx - org.centerx
+    dy = dst.centery - org.centery
+
+    distance = math.hypot(dx, dy)
+
+    if distance < 300:
+        return current_xy
+
+    vx = dx / distance * math.sqrt(50)
+    vy = dy / distance * math.sqrt(50)
+
+    return vx, vy
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -142,8 +166,10 @@ def main():
         
         kk_rct.clamp_ip(screen.get_rect())
         screen.blit(kk_img, kk_rct)
-        
 
+        # 爆弾の追従
+        vx, vy = calc_orientation(bb_rct, kk_rct, (vx, vy))
+        
         # 爆弾の拡大と加速
         idx = min(tmr // 500, 9)
         bb_img = bb_imgs[idx]
